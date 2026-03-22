@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WeatherMate — Weather at a Glance</title>
+    <meta name="description"
+        content="Beautiful real-time weather for any city. Temperature, conditions, and key metrics in a stunning full-screen display.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,300&family=DM+Serif+Display:ital@0;1&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="bg-canvas" id="bgCanvas">
+        <div class="bg-orb orb-1"></div>
+        <div class="bg-orb orb-2"></div>
+        <div class="bg-orb orb-3"></div>
+        <div class="noise-overlay"></div>
+    </div>
+
+
+    <header class="top-bar">
+        <div class="brand-pill">
+            <span class="brand-dot"></span>
+            <span class="brand-label">WeatherMate</span>
+        </div>
+
+        <div class="search-pill" id="searchPill">
+            <svg class="sp-icon" viewBox="0 0 20 20" fill="none">
+                <circle cx="8.5" cy="8.5" r="5.5" stroke="currentColor" stroke-width="1.8" />
+                <path d="M13 13l3.5 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+            <input id="city" type="text" placeholder="Search with city,country…" autocomplete="off" spellcheck="false"
+                onkeydown="if(event.key==='Enter') getWeather()">
+            <button id="goBtn" onclick="getWeather()">
+                <svg viewBox="0 0 18 18" fill="none">
+                    <path d="M3 9h12M11 5l4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round" />
+                </svg>
+            </button>
+        </div>
+
+        <div class="clock-pill" id="clock"></div>
+    </header>
+
+
+    <main class="stage">
+
+
+        <div class="welcome" id="welcome">
+
+
+            <div class="weather-deco" aria-hidden="true">
+                <span class="deco-el" style="--dx:-46vw;--dy:-36vh;--s:2.8rem;--d:0s;--r:12deg">⛅</span>
+                <span class="deco-el" style="--dx:42vw;--dy:-42vh;--s:3.4rem;--d:1.2s;--r:-8deg">🌤</span>
+                <span class="deco-el" style="--dx:-44vw;--dy:32vh;--s:2rem;--d:0.6s;--r:6deg">🌧</span>
+                <span class="deco-el" style="--dx:46vw;--dy:30vh;--s:2.4rem;--d:2s;--r:-14deg">❄️</span>
+                <span class="deco-el" style="--dx:-25vw;--dy:-46vh;--s:1.6rem;--d:1.7s;--r:20deg">⚡</span>
+                <span class="deco-el" style="--dx:30vw;--dy:-44vh;--s:1.8rem;--d:0.3s;--r:-5deg">🌈</span>
+                <span class="deco-el" style="--dx:-35vw;--dy:38vh;--s:1.4rem;--d:2.5s;--r:10deg">🌬</span>
+                <span class="deco-el" style="--dx:32vw;--dy:42vh;--s:1.5rem;--d:1s;--r:-18deg">☀️</span>
+            </div>
+
+
+            <div class="feature-strip">
+                <span class="feature-badge">
+                    <svg viewBox="0 0 16 16" fill="none">
+                        <circle cx="8" cy="8" r="3" fill="currentColor" />
+                        <path d="M8 1v2M8 13v2M1 8h2M13 8h2M3.22 3.22l1.42 1.42M11.36 11.36l1.42 1.42"
+                            stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+                    </svg>
+                    Live Data
+                </span>
+                <span class="feature-badge">
+                    <svg viewBox="0 0 16 16" fill="none">
+                        <rect x="2" y="3" width="12" height="10" rx="2" stroke="currentColor" stroke-width="1.4" />
+                        <path d="M5 7h6M5 10h4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+                    </svg>
+                    7 Metrics
+                </span>
+                <span class="feature-badge">
+                    <svg viewBox="0 0 16 16" fill="none">
+                        <circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.4" />
+                        <path d="M8 5v3l2 2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+                    </svg>
+                    Instant Updates
+                </span>
+                <span class="feature-badge">
+                    <svg viewBox="0 0 16 16" fill="none">
+                        <path d="M8 2l1.5 3 3.5.5-2.5 2.5.6 3.5L8 10l-3.1 1.5.6-3.5L3 5.5l3.5-.5z" stroke="currentColor"
+                            stroke-width="1.4" stroke-linejoin="round" />
+                    </svg>
+                    Any City, Worldwide
+                </span>
+            </div>
+
+
+            <div class="welcome-hero">
+                <h1 class="welcome-headline">
+                    Know the sky<br>
+                    <em class="hl-gradient">before you step out.</em>
+                </h1>
+                <p class="welcome-desc">
+                    Search any city and get instant weather — temperature,<br>
+                    humidity, wind, UV index, air quality and more.
+                </p>
+            </div>
+
+
+            <div class="cta-hint">
+                <svg viewBox="0 0 20 20" fill="none" class="cta-arrow">
+                    <path d="M10 3v11M5 9l5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                        stroke-linejoin="round" />
+                </svg>
+                <span>Search a city in the bar above, or pick one below</span>
+            </div>
+
+
+            <div class="quick-row">
+                <button class="q-btn" onclick="quickSearch('London')">🇬🇧 London</button>
+                <button class="q-btn" onclick="quickSearch('Tokyo')">🇯🇵 Tokyo</button>
+                <button class="q-btn" onclick="quickSearch('New York')">🇺🇸 New York</button>
+                <button class="q-btn" onclick="quickSearch('Dubai')">🇦🇪 Dubai</button>
+                <button class="q-btn" onclick="quickSearch('Sydney')">🇦🇺 Sydney</button>
+                <button class="q-btn" onclick="quickSearch('Paris')">🇫🇷 Paris</button>
+                <button class="q-btn" onclick="quickSearch('Mumbai')">🇮🇳 Mumbai</button>
+                <button class="q-btn" onclick="quickSearch('Toronto')">🇨🇦 Toronto</button>
+            </div>
+
+
+            <div class="marquee-wrap">
+                <div class="marquee-track">
+                    <span>São Paulo</span><span class="mq-dot">·</span>
+                    <span>Berlin</span><span class="mq-dot">·</span>
+                    <span>Singapore</span><span class="mq-dot">·</span>
+                    <span>Cairo</span><span class="mq-dot">·</span>
+                    <span>Buenos Aires</span><span class="mq-dot">·</span>
+                    <span>Seoul</span><span class="mq-dot">·</span>
+                    <span>Amsterdam</span><span class="mq-dot">·</span>
+                    <span>Lagos</span><span class="mq-dot">·</span>
+                    <span>Chicago</span><span class="mq-dot">·</span>
+                    <span>Bangkok</span><span class="mq-dot">·</span>
+                    <span>Rome</span><span class="mq-dot">·</span>
+                    <span>Jakarta</span><span class="mq-dot">·</span>
+                    <span>Karachi</span><span class="mq-dot">·</span>
+                    <span>Stockholm</span><span class="mq-dot">·</span>
+
+                    <span>São Paulo</span><span class="mq-dot">·</span>
+                    <span>Berlin</span><span class="mq-dot">·</span>
+                    <span>Singapore</span><span class="mq-dot">·</span>
+                    <span>Cairo</span><span class="mq-dot">·</span>
+                    <span>Buenos Aires</span><span class="mq-dot">·</span>
+                    <span>Seoul</span><span class="mq-dot">·</span>
+                    <span>Amsterdam</span><span class="mq-dot">·</span>
+                    <span>Lagos</span><span class="mq-dot">·</span>
+                    <span>Chicago</span><span class="mq-dot">·</span>
+                    <span>Bangkok</span><span class="mq-dot">·</span>
+                    <span>Rome</span><span class="mq-dot">·</span>
+                    <span>Jakarta</span><span class="mq-dot">·</span>
+                    <span>Karachi</span><span class="mq-dot">·</span>
+                    <span>Stockholm</span><span class="mq-dot">·</span>
+                </div>
+            </div>
+
+        </div>
+
+
+
+        <div class="loader hidden" id="loader">
+            <div class="loader-dots">
+                <span></span><span></span><span></span>
+            </div>
+            <p>Looking up weather…</p>
+        </div>
+
+
+        <div class="w-card hidden" id="weather">
+
+            <div class="wc-location">
+                <div class="wc-city-row">
+                    <svg class="wc-pin" viewBox="0 0 16 20" fill="none">
+                        <path d="M8 1C4.686 1 2 3.686 2 7c0 5 6 12 6 12s6-7 6-12c0-3.314-2.686-6-6-6z"
+                            stroke="currentColor" stroke-width="1.6" />
+                        <circle cx="8" cy="7" r="2" fill="currentColor" />
+                    </svg>
+                    <h2 id="cityName" class="wc-city"></h2>
+                </div>
+                <p id="localTime" class="wc-time"></p>
+            </div>
+
+
+            <div class="wc-icon-ring" id="iconRing">
+                <div class="icon-pulse"></div>
+                <img id="icon" class="wc-icon" alt="weather">
+            </div>
+
+
+            <div class="wc-hero">
+                <span id="temp" class="wc-temp"></span>
+                <div class="wc-meta">
+                    <p id="condition" class="wc-condition"></p>
+                    <p id="feels" class="wc-feels"></p>
+                </div>
+            </div>
+
+
+            <div class="badge-row">
+                <span id="dayBadge" class="badge-pill"></span>
+                <span id="uvBadge" class="badge-pill badge-uv"></span>
+                <span id="aqiBadge" class="badge-pill badge-aqi"></span>
+            </div>
+
+
+            <div class="stats-strip">
+                <div class="ss-item">
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <path d="M12 20a6 6 0 000-12c0-3 2-6 2-6H10s2 3 2 6a6 6 0 000 12z" stroke="currentColor"
+                            stroke-width="1.6" stroke-linejoin="round" />
+                    </svg>
+                    <span class="ss-val" id="humidity"></span>
+                    <span class="ss-lbl">Humidity</span>
+                </div>
+                <div class="ss-sep"></div>
+                <div class="ss-item">
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <path d="M5 12h14M19 9c0 0-3 3-3 3s3 3 3 3" stroke="currentColor" stroke-width="1.6"
+                            stroke-linecap="round" stroke-linejoin="round" />
+                        <path d="M5 17h8a3 3 0 000-6H5" stroke="currentColor" stroke-width="1.6"
+                            stroke-linecap="round" />
+                    </svg>
+                    <span class="ss-val" id="wind"></span>
+                    <span class="ss-lbl">Wind</span>
+                </div>
+                <div class="ss-sep"></div>
+                <div class="ss-item">
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" />
+                        <circle cx="12" cy="12" r="3" fill="currentColor" opacity=".6" />
+                        <path d="M12 3v2M12 19v2M3 12h2M19 12h2" stroke="currentColor" stroke-width="1.6"
+                            stroke-linecap="round" />
+                    </svg>
+                    <span class="ss-val" id="visibility"></span>
+                    <span class="ss-lbl">Visibility</span>
+                </div>
+                <div class="ss-sep"></div>
+                <div class="ss-item">
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <path d="M12 2a10 10 0 100 20A10 10 0 0012 2z" stroke="currentColor" stroke-width="1.6" />
+                        <path d="M12 12l-2-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                        <circle cx="12" cy="12" r="1.5" fill="currentColor" />
+                    </svg>
+                    <span class="ss-val" id="pressure"></span>
+                    <span class="ss-lbl">Pressure</span>
+                </div>
+            </div>
+
+        </div>
+
+
+        <div class="error-toast hidden" id="errorToast">
+            <svg viewBox="0 0 20 20" fill="none">
+                <circle cx="10" cy="10" r="8" stroke="currentColor" stroke-width="1.6" />
+                <path d="M10 6v4M10 13h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+            <span id="errorMsg"></span>
+        </div>
+
+    </main>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
